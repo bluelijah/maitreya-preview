@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 140" preserveAspectRatio="none">
+  <!-- Yellow wave that carries the warm hero into the white page (home only). -->
+  <path d="M0,70 C300,10 600,130 900,80 C1150,40 1300,60 1440,30 L1440,140 L0,140Z" fill="#EEAE10" opacity=".9"/>
+  <path d="M0,100 C320,40 640,150 960,104 C1180,72 1320,90 1440,70 L1440,140 L0,140Z" fill="#FFFFFF"/>
+</svg>

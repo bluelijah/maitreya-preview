@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Green palette: Stichting green as the main color instead of Maitreya red.
+   Switched on and off in functions.php (SMI_PALETTE). Remove this file, or set
+   SMI_PALETTE to 'red', and the site is exactly as before.
+
+   Why several greens: the brand green #189F82 is bright. Used as-is for text
+   and large areas it vibrates on white and is too light for white text
+   (contrast 3.3:1). So:
+   - --g-text  #117A64  text, headings, buttons (5.3:1 on white, AA)
+   - --g-brand #189F82  the brand green itself, only in small accents
+   - --g-deep  #0A4F41  where large areas taper to, to calm them down
+   Yellow takes over the accent role the green used to have (outlines, the
+   button hover trace), since green-on-green would disappear.
+   ========================================================================== */
+
+html:root {
+	--g-brand: #189F82;
+	--g-text: #117A64;
+	--g-mid: #0F6E5A;
+	--g-deep: #0A4F41;
+
+	/* The theme's "primary" preset is what buttons, headings, links, the footer
+	   and the colored boxes use. Pointing it at green recolors all of them. */
+	--wp--preset--color--primary: var(--g-text);
+	/* The accent role: outlines that draw around boxes, the button trace. */
+	--smi-accent: var(--wp--preset--color--accent);
+}
+
+/* Large green areas taper from their own green (which deepens down the page,
+   see palette-depth.js) to a darker shade, so a big block reads as rich
+   instead of loud. */
+.has-primary-background-color {
+	background-image: linear-gradient(160deg, var(--wp--preset--color--primary) 0%,
+		color-mix(in srgb, var(--wp--preset--color--primary), var(--g-deep) 55%) 100%);
+}
+.smi-footer.has-primary-background-color {
+	/* The page's deepest green, settling a touch darker at the very bottom. */
+	background-image: linear-gradient(180deg, var(--wp--preset--color--primary) 0%,
+		color-mix(in srgb, var(--wp--preset--color--primary), #000 22%) 100%);
+}
+
+/* Drawn outlines around boxes and the button hover trace: yellow. */
+.smi-outline rect,
+.smi-btn-trace rect { stroke: var(--smi-accent); }
+
+/* Warm shadow under the home banner, now green-tinted. */
+.wp-block-image.smi-banner-framed img {
+	box-shadow: 0 24px 50px rgba(10, 79, 65, .18), 0 4px 12px rgba(10, 79, 65, .08);
+}
+
+/* Red stays as the second color, so the pages aren't one color only:
+   - the home "About" mandala keeps its red outer ring (style.css, untouched);
+   - the half mandala around each page title's first letter is Maitreya red. */
+.smi-initial__art::before { background-color: #9F1835; }
+
+/* Filled buttons sit a shade below the surrounding green, so white button text
+   stays readable even near the light top of the page. */
+.wp-block-button:not(.is-style-outline) .wp-block-button__link.has-primary-background-color,
+.wp-block-button:not(.is-style-outline) .wp-block-button__link:not(.has-background) {
+	background-color: color-mix(in srgb, var(--wp--preset--color--primary), var(--g-deep) 30%) !important;
+	background-image: none;
+}
+
+/* ---- Bringing the other two colors back in, so pages aren't green only ----
+   Green: page titles, buttons, colored boxes (deepening down the page).
+   Red: section headings and links in running text.
+   Yellow: the ONE sign-up buttons, outlines and button traces. */
+html:root { --smi-maitreya-red: #9F1835; }
+
+/* Section headings in red (not inside colored boxes, which keep white text). */
+.wp-block-post-content h2.wp-block-heading:not(.has-text-color):not(.has-primary-background-color h2) {
+	color: var(--smi-maitreya-red);
+}
+
+/* Links in running text in red; the underline shows they're links. */
+.wp-block-post-content :is(p, li, td) a:not(.wp-block-button__link):not(.has-primary-background-color a) {
+	color: var(--smi-maitreya-red);
+}
+
+/* ONE activities: yellow sign-up buttons on the photo boxes, with a red trace. */
+.smi-event .wp-block-button:not(.is-style-outline) .wp-block-button__link {
+	background-color: var(--wp--preset--color--accent) !important;
+	color: var(--wp--preset--color--ink) !important;
+}
+.smi-event .smi-btn-trace rect { stroke: var(--smi-maitreya-red); }
+
+/* ---- Quiet green surfaces that carry the top-to-bottom shift ----
+   They follow the same deepening green, so the gradient reads as one
+   continuous thing even where headings and links are red. */
+
+/* The faint tint inside the home cards. */
+.smi-card.has-white-background-color {
+	background-color: color-mix(in srgb, var(--wp--preset--color--primary) 6%, #fff) !important;
+}
+/* The dashed photo spaces on the ONE page. */
+.smi-event .wp-block-media-text__media:empty {
+	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 50%, transparent);
+	background: color-mix(in srgb, var(--wp--preset--color--primary) 6%, transparent);
+}
+/* The background mandala on inner pages: drawn in a gradient from light green
+   at its top to deeper green at its bottom, instead of one flat green. */
+body:not(.home) main.wp-block-group::before,
+.smi-covers.wp-block-gallery::before {
+	background: linear-gradient(180deg, var(--g-brand), var(--g-mid));
+	-webkit-mask: url("mandala-green-stencil.svg") center / contain no-repeat;
+	mask: url("mandala-green-stencil.svg") center / contain no-repeat;
+	opacity: .12;
+}
+/* Publishing: keep the stencil shape AND the hidden heart (see style.css). */
+@media (min-width: 782px) {
+	.smi-covers.wp-block-gallery::before {
+		-webkit-mask: url("mandala-green-stencil.svg") center / contain no-repeat,
+			radial-gradient(circle at 44.9% 50%, transparent calc(var(--mw) * .13), #000 calc(var(--mw) * .16));
+		-webkit-mask-composite: source-in;
+		mask: url("mandala-green-stencil.svg") center / contain no-repeat,
+			radial-gradient(circle at 44.9% 50%, transparent calc(var(--mw) * .13), #000 calc(var(--mw) * .16));
+		mask-composite: intersect;
+	}
+}
+
+/* The page itself: white at the top, slowly taking on a light green wash
+   toward the bottom, so it flows into the deep green footer as one gradient. */
+.wp-site-blocks {
+	background: linear-gradient(180deg, #fff 0%, #fff 35%,
+		color-mix(in srgb, var(--g-brand) 9%, #fff) 100%);
+}
+
+/* Home hero: the "maitreya.nl" link stays green, like the hero title above it. */
+body.home .smi-hero-intro p a:not(.wp-block-button__link):not(.x) {
+	color: var(--wp--preset--color--primary);
+}
+
+/* Bosoord (the photo hero page): its title mandala is green, not red. It sits
+   on a dark photo, so it uses a lighter tint of the brand green to stand out. */
+body.page-template-page-no-title:not(.home) .smi-initial__art::before {
+	background-color: color-mix(in srgb, var(--g-brand), #fff 35%);
+}
+
+/* ---- Home page: carry the hero's palette down the page ----
+   The hero works because it's green and warm cream, with dark text and only a
+   touch of red. The rest of the home page follows that: green headings and
+   links (as in the hero), a cream band behind the cards, cream card tints, and
+   red only in the thin outer ring of the About mandala. */
+body.home main { overflow-x: clip; }
+body.home .wp-block-post-content h2.wp-block-heading:not(.has-text-color):not(.has-primary-background-color h2) {
+	color: var(--wp--preset--color--primary);
+}
+body.home .wp-block-post-content :is(p, li, td) a:not(.wp-block-button__link):not(.has-primary-background-color a) {
+	color: var(--wp--preset--color--primary);
+}
+/* The hero's cream, mirrored: it rises from the footer and fades out to white
+   around "What the foundation does", so the page opens and closes warm.
+   This replaces the light green wash on the home page. */
+body.home .wp-site-blocks { background: var(--smi-wash-top); } /* fills the gap above the footer */
+body.home main {
+	background: linear-gradient(180deg, #fff 0%, #fff 52%, var(--smi-wash-mid) 74%, var(--smi-wash-top) 100%);
+}
+body.home .smi-card.has-white-background-color {
+	background-color: #fff !important;
+}

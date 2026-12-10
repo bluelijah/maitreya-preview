@@ -1,0 +1,882 @@
+/*
+Theme Name: Stichting Maitreya Instituut
+Description: Blokthema voor Stichting Maitreya Instituut voor Wijsheidscultuur. Alle pagina's, kop- en voettekst zijn te bewerken in de WordPress-editor. Kleuren en lettertypen staan in theme.json.
+Version: 0.2.0
+Requires at least: 6.6
+Requires PHP: 8.1
+Text Domain: smi
+License: GPL-2.0-or-later
+*/
+
+/* Three brand colours only: red, yellow, green (+ ink and white). All in theme.json. */
+:root {
+	--smi-red: var(--wp--preset--color--primary);
+	--smi-yellow: var(--wp--preset--color--accent);
+	--smi-green: var(--wp--preset--color--secondary);
+	--smi-ink: var(--wp--preset--color--ink);
+	--smi-radius: 10px;
+	--smi-ease: cubic-bezier(.65, 0, .35, 1);
+}
+
+/* ---------- Drawn green outline (block style "Groene getekende rand") ---------- */
+.is-style-drawn-outline {
+	position: relative;
+	border-radius: var(--smi-radius);
+}
+.smi-outline {
+	position: absolute;
+	inset: -10px;
+	width: calc(100% + 20px);
+	height: calc(100% + 20px);
+	overflow: visible;
+	pointer-events: none;
+	/* Constrained layouts give children a max-width + auto margins; the outline must ignore that. */
+	max-width: none !important;
+	margin: 0 !important;
+}
+.smi-outline rect {
+	fill: none;
+	stroke: var(--smi-green);
+	stroke-width: 2;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	transition: stroke-dashoffset 1.6s var(--smi-ease) var(--smi-delay, 0ms);
+}
+.is-drawn > .smi-outline rect { stroke-dashoffset: 0; }
+.is-done > .smi-outline rect { stroke-dasharray: none; }
+
+/* Gentle rise-in for outlined boxes (only when JS runs, so nothing is ever hidden without it). */
+.smi-js .is-style-drawn-outline,
+.smi-js .smi-reveal {
+	opacity: 0;
+	transform: translateY(14px);
+	transition: opacity .7s ease var(--smi-delay, 0ms), transform .7s var(--smi-ease) var(--smi-delay, 0ms);
+}
+.smi-js .is-drawn { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.smi-outline rect { transition: none; stroke-dashoffset: 0; }
+	.smi-js .is-style-drawn-outline, .smi-js .smi-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* In the editor: show the outline statically so editors see where it applies. */
+.editor-styles-wrapper .is-style-drawn-outline {
+	outline: 2px solid var(--smi-green);
+	outline-offset: 10px;
+}
+
+/* Room between outlined boxes so their green lines never touch. */
+.is-layout-grid:has(> .is-style-drawn-outline) { gap: 2rem; }
+
+/* Four cards: 2 x 2 on tablets instead of 3 + 1, single column on phones. */
+@media (max-width: 1100px) {
+	.is-layout-grid:has(> .smi-card:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+	.is-layout-grid:has(> .smi-card),
+	.is-layout-grid:has(> .smi-card:nth-child(4)) { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+@media (max-width: 600px) {
+	.smi-outline { inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); }
+	/* Less inner padding on phones so text gets the width. */
+	.is-style-drawn-outline.has-background { padding: 1.5rem 1.25rem !important; }
+	.is-style-drawn-outline .wp-block-buttons { gap: .6rem; }
+	.editor-styles-wrapper .is-style-drawn-outline { outline-offset: 7px; }
+}
+
+/* ---------- Buttons: hover shows a green ring instead of a new colour ---------- */
+.wp-element-button,
+.wp-block-button__link {
+	transition: outline-offset .2s ease, transform .2s ease;
+	outline: 2px solid transparent;
+	outline-offset: 0;
+}
+.wp-element-button:hover,
+.wp-block-button__link:hover,
+.wp-element-button:focus-visible,
+.wp-block-button__link:focus-visible {
+	outline-color: var(--smi-green);
+	outline-offset: 3px;
+}
+.is-style-outline .wp-block-button__link:hover { color: var(--smi-red); }
+
+/* ---------- Headings ---------- */
+.wp-block-post-content > .wp-block-heading { margin-top: var(--wp--preset--spacing--50); }
+
+/* Home sections use the wide column so headings line up with the cards;
+   running text is capped at a comfortable reading width. */
+.smi-section > p { max-width: 46rem; }
+
+/* Hero photo */
+.smi-hero.wp-block-cover {
+	/* Same left edge as the 1180px content column below. */
+	padding-left: max(1rem, calc((100% - 1180px) / 2 + var(--wp--style--root--padding-left, 1rem))) !important;
+	padding-right: max(1rem, calc((100% - 1180px) / 2 + var(--wp--style--root--padding-left, 1rem))) !important;
+}
+.smi-hero .wp-block-cover__inner-container {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding-bottom: var(--wp--preset--spacing--40);
+}
+.smi-hero .wp-block-cover__inner-container > * { margin-left: 0 !important; max-width: 46rem; }
+.smi-hero h1 { text-shadow: 0 2px 16px rgba(0, 0, 0, .35); }
+/* Darken only the bottom of the photo, behind the title; the rest stays bright. */
+.smi-hero.wp-block-cover::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: linear-gradient(to top, rgba(0, 0, 0, .65) 0%, rgba(0, 0, 0, .3) 35%, transparent 65%);
+}
+.smi-hero .wp-block-cover__inner-container { position: relative; z-index: 2 !important; }
+@media (max-width: 600px) { .smi-hero.wp-block-cover { min-height: 55vh !important; } }
+
+/* Eyebrow line above big headings */
+.smi-eyebrow {
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	font-weight: 600;
+}
+
+/* ---------- Cards ---------- */
+.smi-card {
+	height: 100%;
+	border-radius: var(--smi-radius);
+}
+.smi-card .wp-block-buttons { margin-top: auto; }
+
+
+/* ---------- Header navigation (rendered from Weergave > Menu's) ---------- */
+.smi-nav { position: relative; }
+.smi-nav__toggle {
+	display: none;
+	background: none;
+	border: 2px solid var(--smi-red);
+	color: var(--smi-red);
+	border-radius: 6px;
+	padding: .45rem .8rem;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	min-height: 44px;
+}
+.smi-nav ul { list-style: none; margin: 0; padding: 0; }
+.smi-nav--header > ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem 1.25rem;
+	align-items: center;
+}
+.smi-nav--header li { position: relative; }
+.smi-nav--header a {
+	position: relative;
+	display: inline-block;
+	color: var(--smi-ink);
+	text-decoration: none;
+	font-weight: 600;
+	font-size: var(--wp--preset--font-size--small);
+	padding: .35rem 0;
+}
+/* Underline draws in from the left on hover / current page. */
+.smi-nav--header a::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 2px;
+	background: var(--smi-green);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform .35s var(--smi-ease);
+}
+.smi-nav--header a:hover::after,
+.smi-nav--header a:focus-visible::after,
+.smi-nav--header .current-menu-item > a::after,
+.smi-nav--header .current-menu-ancestor > a::after { transform: scaleX(1); }
+.smi-nav--header .current-menu-item > a,
+.smi-nav--header .current-menu-ancestor > a { color: var(--smi-red); }
+
+/* Dropdown arrow button (added by nav.js next to items with children) */
+.smi-sub-toggle {
+	background: none;
+	border: 0;
+	padding: .25rem;
+	margin-left: .1rem;
+	color: var(--smi-ink);
+	cursor: pointer;
+	vertical-align: middle;
+	line-height: 1;
+}
+.smi-sub-toggle svg { width: 12px; height: 12px; transition: transform .25s var(--smi-ease); }
+.is-sub-open > .smi-sub-toggle svg { transform: rotate(180deg); }
+
+/* Desktop dropdown panel */
+.smi-nav--header .sub-menu {
+	position: absolute;
+	left: -1rem;
+	top: 100%;
+	z-index: 30;
+	min-width: 12rem;
+	padding: .5rem 0;
+	background: #fff;
+	border: 2px solid var(--smi-green);
+	border-radius: var(--smi-radius);
+	box-shadow: 0 12px 32px rgba(43, 32, 36, .14);
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(6px);
+	transition: opacity .2s ease, transform .2s var(--smi-ease), visibility 0s .2s;
+}
+.smi-nav--header .sub-menu a { display: block; padding: .5rem 1rem; }
+.smi-nav--header .sub-menu a::after { left: 1rem; right: auto; width: 1.5rem; bottom: .3rem; }
+@media (hover: hover) {
+	.smi-nav--header li:hover > .sub-menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+}
+.smi-nav--header li:has(:focus-visible) > .sub-menu,
+.smi-nav--header .is-sub-open > .sub-menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+.smi-nav .lang-item a {
+	border: 2px solid var(--smi-red);
+	border-radius: 6px;
+	padding: .15rem .5rem;
+	color: var(--smi-red);
+}
+.smi-nav .lang-item a::after { display: none; }
+.smi-nav .lang-item a:hover { background: var(--smi-red); color: #fff; }
+.smi-nav .lang-item img { display: none; }
+
+/* Phones and iPads: menu collapses behind the Menu button. */
+@media (max-width: 1179px) {
+	.smi-nav__toggle { display: inline-block; }
+	.smi-nav--header > ul {
+		display: none;
+		position: absolute;
+		right: 0;
+		top: calc(100% + .75rem);
+		z-index: 20;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		min-width: 16rem;
+		max-height: calc(100vh - 7rem);
+		overflow-y: auto;
+		background: #fff;
+		border: 2px solid var(--smi-green);
+		border-radius: var(--smi-radius);
+		box-shadow: 0 12px 32px rgba(43, 32, 36, .14);
+		padding: .5rem 0;
+	}
+	.smi-nav--header.is-open > ul { display: flex; animation: smi-drop .25s var(--smi-ease); }
+	.smi-nav--header a { display: block; padding: .75rem 1.25rem; }
+	.smi-nav--header a::after { left: 1.25rem; right: auto; width: 2rem; bottom: .45rem; }
+	.smi-nav--header li { display: flex; flex-wrap: wrap; align-items: center; }
+	.smi-nav--header li > a { flex: 1; }
+	.smi-sub-toggle { padding: .75rem 1.25rem; }
+	/* Sub-items sit indented inside the panel, opened with the arrow. */
+	.smi-nav--header .sub-menu {
+		position: static;
+		flex-basis: 100%;
+		display: none;
+		min-width: 0;
+		padding: 0 0 .25rem;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		transition: none;
+	}
+	.smi-nav--header .is-sub-open > .sub-menu { display: block; }
+	.smi-nav--header .sub-menu a { padding: .6rem 1.25rem .6rem 2.25rem; font-weight: 400; }
+	.smi-nav--header .sub-menu a::after { left: 2.25rem; }
+	.smi-nav .lang-item a { margin: .5rem 1.25rem; display: inline-block; flex: 0 0 auto; }
+}
+@keyframes smi-drop { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Footer ---------- */
+.smi-footer a { text-decoration: none; }
+.smi-footer a:hover, .smi-footer a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.smi-footer p { margin: 0; }
+.smi-footer .wp-block-column > * + * { margin-block-start: .4rem; }
+.smi-footer .smi-footer__label {
+	font-size: .8rem;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	opacity: .75;
+	margin-bottom: .4rem;
+}
+.smi-nav--footer ul { display: flex; flex-direction: column; gap: .3rem; }
+.smi-nav--footer a { color: inherit; }
+.smi-footer__bottom {
+	margin-top: var(--wp--preset--spacing--40) !important;
+	border-top: 1px solid rgba(255, 255, 255, .25);
+	opacity: .85;
+}
+
+/* Facts tables on the ANBI page */
+.smi-facts table { border-collapse: collapse; }
+.smi-facts td { border: 0; border-bottom: 1px solid rgba(43, 32, 36, .15); padding: .7rem .5rem; }
+.smi-facts td:first-child { font-weight: 600; width: 40%; }
+.smi-facts tr:first-child td { border-top: 2px solid var(--smi-red); }
+
+/* Text links inside red panels: white and underlined (red-on-red would vanish). */
+.is-style-drawn-outline.has-primary-background-color a:not(.wp-element-button) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.is-style-drawn-outline.has-primary-background-color a:not(.wp-element-button):hover { color: var(--smi-yellow); }
+
+/* =====================================================================
+   Visual pass (Nov 2026)
+   ===================================================================== */
+
+/* Same gap under every home section heading (About → text, Wat doet → cards). */
+.smi-section > h2.wp-block-heading { margin-top: 0; margin-bottom: 0; }
+.smi-section > h2.wp-block-heading + * { margin-top: var(--wp--preset--spacing--40) !important; }
+
+/* Down arrow under the home hero: scrolls to "Over de stichting". */
+.smi-scroll-down { text-align: center; margin: var(--wp--preset--spacing--20) auto 0 !important; }
+.smi-scroll-down a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border: 2px solid var(--smi-green);
+	border-radius: 50%;
+	color: var(--smi-green);
+	font-size: 1.4rem;
+	font-weight: 700;
+	text-decoration: none;
+	animation: smi-bob 2.2s ease-in-out infinite;
+}
+.smi-scroll-down a:hover, .smi-scroll-down a:focus-visible { background: var(--smi-green); color: #fff; }
+@keyframes smi-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+	.smi-scroll-down a { animation: none; }
+	html { scroll-behavior: auto; }
+}
+
+/* Home "Over de stichting": green mandala with the red mandala layered exactly underneath.
+   Both SVGs share one coordinate box, so they line up as drawn. The red one is revealed
+   as you scroll (assets/draw.js sets --smi-reveal from 0 to 1). */
+.smi-about { position: relative; --smi-reveal: 1; }
+.smi-js .smi-about { --smi-reveal: 0; }
+@media (min-width: 900px) {
+	.smi-about { padding-right: min(42%, 28rem); min-height: 22rem; }
+	.smi-about::before,
+	.smi-about::after {
+		content: "";
+		position: absolute;
+		right: 0;
+		top: 50%;
+		width: min(38%, 25rem);
+		aspect-ratio: 1024 / 1076;
+		background: center / contain no-repeat;
+		pointer-events: none;
+	}
+	/* Green turns together with the red layer, so the two stay aligned while scrolling. */
+	.smi-about::after {
+		z-index: 1;
+		background-image: url("assets/mandala-green.svg");
+		transform: translateY(-50%) rotate(calc((1 - var(--smi-reveal)) * -40deg + var(--smi-spin, 0deg)));
+	}
+	.smi-about::before {
+		z-index: 0;
+		background-image: url("assets/mandala-red.svg");
+		clip-path: circle(calc(var(--smi-reveal) * 72%) at 50% 50%);
+		opacity: calc(.15 + var(--smi-reveal) * .85);
+		transform: translateY(-50%) rotate(calc((1 - var(--smi-reveal)) * -40deg + var(--smi-spin, 0deg)));
+	}
+}
+
+/* Mandala stencil behind inner pages, in light green. */
+body:not(.home) main.wp-block-group { position: relative; isolation: isolate; overflow-x: clip; }
+body:not(.home) main.wp-block-group::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	right: -6vw;
+	top: 4rem;
+	width: min(55vw, 640px);
+	aspect-ratio: 744 / 781;
+	background: url("assets/mandala-green-stencil.svg") center / contain no-repeat;
+	opacity: .1;
+	pointer-events: none;
+}
+
+/* Cards: more room between them, a faint green tint and a soft shadow. */
+.is-layout-grid:has(> .smi-card) { gap: 2.5rem !important; }
+.smi-card.has-white-background-color {
+	background-color: rgba(24, 159, 130, .04) !important;
+}
+/* Card titles take the same height, so every card's text starts on the same line. */
+@media (min-width: 601px) {
+	.is-layout-grid:has(> .smi-card:nth-child(4)) > .smi-card > h3.wp-block-heading { min-height: 2.5em; }
+}
+
+/* Highlighted words (CCT, yoga, thangka on the ONE card): bold. */
+.smi-mark { font-weight: 700; }
+
+/* ---- A little more Maitreya yellow ---- */
+.smi-footer .smi-footer__label { color: var(--smi-yellow); opacity: 1; }
+.smi-scroll-down a { border-color: var(--smi-yellow); color: var(--wp--preset--color--ink); }
+.smi-scroll-down a:hover, .smi-scroll-down a:focus-visible { background: var(--smi-yellow); color: var(--wp--preset--color--ink); }
+.smi-eyebrow { color: var(--smi-yellow); }
+
+/* ---- Bosoord (photo hero pages): stencil starts below the hero ---- */
+body.page-template-page-no-title:not(.home) main.wp-block-group::before { top: calc(65vh + 3rem); }
+
+/* ---- Depth for every outlined box (hero, cards, contact, "boeddhistische kant"):
+   a soft shadow around the GREEN LINE, fading in after the line has been drawn. ---- */
+.smi-outline-shadow {
+	position: absolute;
+	inset: -10px;
+	border-radius: 18px;
+	box-shadow: 0 14px 34px rgba(43, 32, 36, .13), 0 3px 8px rgba(43, 32, 36, .07);
+	opacity: 0;
+	transition: opacity 1s ease calc(var(--smi-delay, 0ms) + 1.4s);
+	pointer-events: none;
+	max-width: none !important;
+	margin: 0 !important;
+	z-index: -1;
+}
+.is-drawn > .smi-outline-shadow { opacity: 1; }
+@media (max-width: 600px) { .smi-outline-shadow { inset: -7px; border-radius: 15px; } }
+@media (prefers-reduced-motion: reduce) { .smi-outline-shadow { transition: none; } }
+
+
+/* The red mandala rotates while revealing; never let it widen the page. */
+body.home main.wp-block-group { overflow-x: clip; }
+
+/* =====================================================================
+   Home hero, option C: one warm wash from the menu down through the banner
+   and intro, ending in a yellow wave into the white page.
+   ===================================================================== */
+:root { --smi-wash-top: #FCEFD2; --smi-wash-mid: #FFF8EA; }  /* pale tints of the Maitreya yellow */
+
+/* The menu bar becomes part of the wash on the home page (no line, same tint). */
+body.home header.wp-block-group {
+	background-color: var(--smi-wash-top) !important;
+	border-bottom-width: 0 !important;
+}
+
+.smi-hero-wash {
+	position: relative;
+	margin-top: 0 !important;
+	padding-top: var(--wp--preset--spacing--30);
+	padding-bottom: clamp(90px, 11vw, 150px);
+	background: linear-gradient(180deg, var(--smi-wash-top) 0%, var(--smi-wash-mid) 55%, #fff 100%);
+}
+.smi-hero-wash::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: clamp(60px, 9.7vw, 140px);
+	background: url("assets/wave-yellow.svg") center bottom / 100% 100% no-repeat;
+	pointer-events: none;
+}
+
+/* Banner: whole, framed, with a warm shadow. Nothing sits on top of it. */
+.wp-block-image.smi-banner-framed { margin-top: 0 !important; margin-bottom: 0; }
+.wp-block-image.smi-banner-framed img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 18px;
+	box-shadow: 0 24px 50px rgba(159, 24, 53, .18), 0 4px 12px rgba(159, 24, 53, .08);
+}
+
+/* Centred intro under the banner. */
+.smi-hero-intro {
+	text-align: center;
+	max-width: 52rem;
+	margin: var(--wp--preset--spacing--50) auto 0 !important;
+	position: relative;
+	z-index: 1;
+}
+.smi-hero-intro .smi-eyebrow { color: #B5830A; margin-bottom: .2rem; }
+.smi-hero-intro h1 { color: var(--smi-red); margin-top: .2rem; }
+.smi-hero-intro .has-large-font-size { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.smi-hero-intro a { color: var(--smi-red); }
+
+/* The down arrow sits on the wave. */
+.smi-scroll-down { position: relative; z-index: 2; margin-top: -24px !important; }
+.smi-scroll-down a { background: #fff; }
+
+@media (max-width: 600px) {
+	.wp-block-image.smi-banner-framed img { border-radius: 10px; }
+	.smi-hero-intro h1 { font-size: 1.9rem; }
+}
+
+/* Buttons that leave this site: small arrow pointing up-right. Add the class
+   "smi-external" to any button (Block > Advanced > Additional CSS class). */
+.smi-external .wp-block-button__link { display: inline-flex; align-items: center; gap: .45em; }
+.smi-external .wp-block-button__link::after {
+	content: "";
+	width: .85em;
+	height: .85em;
+	background: currentColor;
+	-webkit-mask: url("assets/arrow-up-right.svg") center / contain no-repeat;
+	mask: url("assets/arrow-up-right.svg") center / contain no-repeat;
+	transition: transform .2s ease;
+}
+.smi-external .wp-block-button__link:hover::after { transform: translate(2px, -2px); }
+
+/* ---- Half mandala around the first letter of page titles (not home) ----
+   The full mandala is centred on the first letter; its right half is cut off,
+   so it never runs behind the rest of the title. It takes the title's colour
+   (red on white, white on photo heroes) and turns in once on load. */
+.smi-initial { position: relative; z-index: 0; display: inline-block; }
+.smi-initial__art {
+	position: absolute;
+	z-index: -1;
+	right: 50%;
+	top: 52%;
+	width: 1em;     /* half the mandala's width */
+	height: 2.1em;
+	transform: translateY(-50%);
+	/* Cut off only the right half; the turned petals may reach past the other edges. */
+	clip-path: inset(-1em 0 -1em -1em);
+	pointer-events: none;
+}
+.smi-initial__art::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 200%;
+	background-color: currentColor;
+	-webkit-mask: url("assets/mandala-red.svg") center / contain no-repeat;
+	mask: url("assets/mandala-red.svg") center / contain no-repeat;
+	opacity: var(--smi-initial-opacity, 1);
+	/* Turned 36deg so the cut falls between petals: three whole petals stay. */
+	transform: rotate(36deg);
+	animation: smi-initial-in 1.6s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes smi-initial-in {
+	from { opacity: 0; transform: rotate(-36deg); }
+	to   { opacity: var(--smi-initial-opacity, 1); transform: rotate(36deg); }
+}
+/* On photo heroes the mandala is white and needs a bit more presence. */
+@media (prefers-reduced-motion: reduce) {
+	.smi-initial__art::before { animation: none; }
+}
+/* Narrow screens have little side margin: indent the title so the left petal fits. */
+@media (max-width: 1279px) {
+	.smi-initial { margin-left: .25em; }
+}
+
+/* ---- Mail button (contact page): an envelope before the label ----
+   Editors can add the class "smi-mail" to any button with a mailto: link. */
+.smi-mail .wp-block-button__link { display: inline-flex; align-items: center; gap: .55em; }
+.smi-mail .wp-block-button__link::before {
+	content: "";
+	width: 1.1em;
+	height: .9em;
+	background: currentColor;
+	-webkit-mask: url("assets/mail.svg") center / contain no-repeat;
+	mask: url("assets/mail.svg") center / contain no-repeat;
+}
+
+/* ---- ONE events: a photo beside each event ----
+   Until a photo is added (click the empty side in the editor), the photo side
+   shows as a soft, dashed space. Added photos get the same rounded corners. */
+.smi-event { margin-block: var(--wp--preset--spacing--50) !important; gap: 0; }
+.smi-event .wp-block-media-text__content { padding-inline: 0 2.5rem; }
+.smi-event.has-media-on-the-right .wp-block-media-text__content { padding-inline: 0 2.5rem; }
+.smi-event:not(.has-media-on-the-right) .wp-block-media-text__content { padding-inline: 2.5rem 0; }
+.smi-event .wp-block-media-text__media:empty {
+	aspect-ratio: 4 / 3;
+	border: 2px dashed rgba(24, 159, 130, .45);
+	border-radius: 18px;
+	background: rgba(24, 159, 130, .05);
+}
+.smi-event .wp-block-media-text__media img { border-radius: 18px; box-shadow: 0 12px 30px rgba(43, 32, 36, .12); }
+@media (max-width: 600px) {
+	.smi-event.is-stacked-on-mobile .wp-block-media-text__content { padding-inline: 0 !important; padding-top: 1.25rem; }
+}
+
+/* ---- Contact page: registration details read as plain facts, not a box ---- */
+.smi-facts td:last-child { overflow-wrap: anywhere; }
+
+/* The green outline sits 10px outside its box (7px on phones), and text starts
+   about 10px below the top of its line box. Add both to the gap under a heading,
+   so the heading-to-line gap looks the same as heading-to-text elsewhere. */
+.smi-section > h2.wp-block-heading + :is(.is-style-drawn-outline, .is-layout-grid:has(> .is-style-drawn-outline)) {
+	margin-top: calc(var(--wp--preset--spacing--40) + 20px) !important;
+}
+@media (max-width: 600px) {
+	.smi-section > h2.wp-block-heading + :is(.is-style-drawn-outline, .is-layout-grid:has(> .is-style-drawn-outline)) {
+		margin-top: calc(var(--wp--preset--spacing--40) + 17px) !important;
+	}
+}
+
+/* About the foundation as a bullet list, at the size of the lead text. */
+.smi-about .wp-block-list { max-width: 46rem; font-size: var(--wp--preset--font-size--large); }
+.smi-about .wp-block-list li + li { margin-top: .6em; }
+
+/* ---- Publishing page: magazine covers beside the text ----
+   Desktop: the covers column is exactly as tall as the text column, and the five
+   covers fan out on an arc around a point low in the column (hover lifts one).
+   Phones/tablets (stacked columns): a horizontal carousel that turns by itself
+   (assets/covers.js) and can be swiped. Swap covers in the Gallery block. */
+.smi-split { gap: 4rem; }
+.smi-covers.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x) img {
+	border-radius: 6px;
+	/* A hairline edge so light covers don't melt into the white page. */
+	box-shadow: 0 0 0 1px rgba(43, 32, 36, .14), 0 10px 28px rgba(43, 32, 36, .22);
+}
+@media (min-width: 782px) {
+	.smi-split > .smi-covers-col { container-type: size; align-self: stretch; }
+	.smi-covers.wp-block-gallery {
+		/* The arc's center point (the gap between the covers); the mandala uses it too. */
+		--cx: 44%;
+		--cy: 46%;
+		position: relative; display: block !important; height: 100cqh; margin: 0 !important;
+	}
+	/* The covers fan out on an arc around a point low in the column: from 7π/6
+	   (lower left) over the top to 11π/6 (lower right). --a is each cover's angle
+	   on that circle; each cover leans outward by half its angle from the top,
+	   plus a small hand-placed wobble (--j) so it doesn't look machine-made. */
+	.smi-covers.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x) {
+		--w: min(33cqw, 46cqh / 1.4144);
+		--R: calc(var(--w) * 1);
+		--pos: translate(calc(-50% + var(--R) * cos(var(--a))), calc(-50% - var(--R) * sin(var(--a))));
+		position: absolute;
+		left: var(--cx);
+		top: var(--cy);
+		z-index: calc(var(--i) + 1);
+		width: var(--w) !important;
+		height: auto;
+		margin: 0 !important;
+		transform: var(--pos) rotate(calc((90deg - var(--a)) * .5 + var(--j)));
+	}
+	/* Animate only while the pointer is over the fan, so the covers don't slide
+	   into place when the page loads. */
+	.smi-covers.wp-block-gallery:hover figure.wp-block-image:not(#x) {
+		transition: transform .35s ease, z-index 0s .1s;
+	}
+	/* Each book keeps its own proportions. */
+	.smi-covers.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x) img {
+		width: 100% !important;
+		height: auto !important;
+	}
+	.smi-covers figure:nth-child(1) { --i: 0; --a: 210deg; --j: 4deg; }
+	.smi-covers figure:nth-child(2) { --i: 1; --a: 158deg; --j: -3deg; }
+	.smi-covers figure:nth-child(3) { --i: 2; --a: 113deg; --j: 2deg; }
+	.smi-covers figure:nth-child(4) { --i: 3; --a: 66deg;  --j: -4deg; }
+	.smi-covers figure:nth-child(5) { --i: 4; --a: 17deg;  --j: 3deg; }
+	.smi-covers figure:nth-child(6) { --i: 5; --a: -30deg; --j: -2deg; }
+	.smi-covers.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x):hover {
+		z-index: 10;
+		transform: var(--pos) rotate(0) scale(1.06);
+		transition: transform .35s ease, z-index 0s;
+	}
+}
+@media (max-width: 781px) {
+	.smi-covers.wp-block-gallery {
+		display: flex !important;
+		flex-wrap: nowrap !important;
+		gap: 1rem !important;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		padding: .5rem 0 1.25rem;
+		margin-inline: calc(-1 * var(--wp--style--root--padding-left, 1rem)) !important;
+		padding-inline: var(--wp--style--root--padding-left, 1rem);
+		scroll-padding-inline: var(--wp--style--root--padding-left, 1rem);
+	}
+	.smi-covers.wp-block-gallery::-webkit-scrollbar { display: none; }
+	.smi-covers.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x) {
+		flex: 0 0 min(62%, 16rem) !important;
+		width: min(62%, 16rem) !important;
+		margin: 0 !important;
+		scroll-snap-align: start;
+	}
+}
+
+/* Linked headings: no underline until hover. */
+:is(h2, h3).wp-block-heading a { text-decoration: none; }
+:is(h2, h3).wp-block-heading a:hover, :is(h2, h3).wp-block-heading a:focus-visible { text-decoration: underline; }
+
+/* ---- Inner pages: everything starts at the left edge of the wide (1180px)
+   column, like the header logo, the photo-hero titles and wide blocks.
+   Running text keeps its reading width (760px), it just isn't centred. ---- */
+body:not(.home) .wp-block-post-content.is-layout-constrained > :where(:not(.alignleft):not(.alignright):not(.alignfull):not(.alignwide)),
+body:not(.home) .is-layout-constrained > .smi-title {
+	margin-left: max(0px, calc((100% - var(--wp--style--global--wide-size)) / 2)) !important;
+	margin-right: auto !important;
+}
+
+/* Contact page: the registration heading lines up with the top of the red box. */
+.smi-contact .smi-reg > h2.wp-block-heading:first-child { margin-top: 0; }
+.smi-contact .smi-facts td:first-child { width: 45%; }
+/* Auto-scrolling carousel: no snapping, so the glide stays smooth. */
+@media (max-width: 781px) {
+	.smi-covers.wp-block-gallery.is-auto { scroll-snap-type: none; }
+}
+
+/* ---- Home hero: photo of the Dalai Lama to the left of the text ----
+   Centred on the text block (eyebrow to the maitreya.nl line), never
+   overlapping it, and fading out towards the bottom into the warm background.
+   Hidden where there isn't room beside the text. */
+.smi-hero-intro { max-width: 40rem; }
+.wp-block-image.smi-hero-figure {
+	position: absolute;
+	z-index: 0;
+	top: 50%;
+	right: calc(100% + 1.5rem);
+	transform: translateY(-50%);
+	width: min(19rem, calc(50vw - 21.5rem - var(--wp--style--root--padding-left, 1rem)), calc(var(--wp--style--global--wide-size) / 2 - 21.5rem));
+	margin: 0 !important;
+	pointer-events: none;
+}
+.wp-block-image.smi-hero-figure + * { margin-top: 0 !important; }
+.wp-block-image.smi-hero-figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+	-webkit-mask-image: linear-gradient(167deg, #000 52%, transparent 80%);
+	mask-image: linear-gradient(167deg, #000 52%, transparent 80%);
+}
+@media (max-width: 1099px) {
+	.wp-block-image.smi-hero-figure { display: none; }
+}
+
+/* ---- ONE page intro: text in the event-text column, button in the photo column ---- */
+.smi-one-intro.wp-block-columns { gap: 0; }
+@media (min-width: 782px) {
+	/* Same split as the event rows below: text 55% (with 2.5rem breathing room), photo column 45%. */
+	.smi-one-intro > .wp-block-column { flex: 0 0 auto !important; box-sizing: border-box; align-self: center; }
+	.smi-one-intro > .wp-block-column:first-child { width: 55%; padding-right: 2.5rem; }
+	.smi-one-intro > .wp-block-column:last-child { width: 45%; }
+}
+
+/* ---- ONE events: the sign-up button sits on the photo's bottom-left corner ----
+   The photo side is as tall as the text beside it (at least 4:3), and the
+   button straddles its lower edge, 1.5rem in from the left. The intro button
+   at the top of the page starts at the same 1.5rem. Phones: button below text. */
+@media (min-width: 601px) {
+	.smi-event { position: relative; }
+	.smi-event .wp-block-media-text__media { align-self: stretch !important; width: 100%; }
+	.smi-event .wp-block-media-text__media:empty { aspect-ratio: auto; min-height: 20rem; }
+	.smi-event .wp-block-media-text__media img { height: 100%; object-fit: cover; }
+	.smi-event .wp-block-media-text__content > .wp-block-buttons:last-child {
+		position: absolute;
+		z-index: 2;
+		bottom: 1.5rem;
+		left: 1.5rem;
+		margin: 0 !important;
+	}
+	.smi-event.has-media-on-the-right .wp-block-media-text__content > .wp-block-buttons:last-child { left: calc(55% + 1.5rem); }
+	.smi-event .wp-block-media-text__content > .wp-block-buttons:last-child .wp-block-button__link {
+		box-shadow: 0 8px 20px rgba(43, 32, 36, .2);
+	}
+}
+@media (min-width: 782px) {
+	.smi-one-intro > .wp-block-column:last-child { padding-left: 1.5rem; }
+}
+
+/* Home about mandalas: after the scroll reveal is complete, both keep turning
+   slowly (one turn every 2.5 minutes). Not with "reduce motion". */
+@property --smi-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes smi-spin { to { --smi-spin: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+	.smi-about.is-revealed::before,
+	.smi-about.is-revealed::after { animation: smi-spin 150s linear infinite; }
+}
+
+/* ONE photo spaces: same rounded corners as the buttons. */
+.smi-event .wp-block-media-text__media:empty,
+.smi-event .wp-block-media-text__media img { border-radius: 4px; }
+
+/* ---- Button hover trace ----
+   Hover (or keyboard focus): the green line draws around the button over 1.4s
+   while the button grows, slowly at first, until it fills the line. Leaving
+   undraws the line and shrinks the button evenly over 1.2s, from wherever it got to.
+   The line is added by assets/button-trace.js; without JS the green ring above stays. */
+@property --smi-grow { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.wp-block-button.has-trace { position: relative; }
+.wp-block-button.has-trace .wp-block-button__link {
+	position: relative;
+	z-index: 1;
+	outline: none !important;
+	box-shadow: 0 0 0 var(--smi-grow) var(--smi-btn-bg, transparent);
+	transition: --smi-grow 1.2s cubic-bezier(.4, 0, .6, 1);
+}
+.smi-btn-trace {
+	position: absolute;
+	z-index: 2;
+	inset: -5px;
+	width: calc(100% + 10px);
+	height: calc(100% + 10px);
+	overflow: visible;
+	pointer-events: none;
+}
+.smi-btn-trace rect {
+	fill: none;
+	stroke: var(--smi-green);
+	stroke-width: 2;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	transition: stroke-dashoffset 1.2s linear;
+}
+@media (hover: hover) {
+	.wp-block-button.has-trace:hover .wp-block-button__link { --smi-grow: 5px; transition: --smi-grow 1.4s cubic-bezier(.75, 0, .9, .45); }
+	.wp-block-button.has-trace:hover .smi-btn-trace rect { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s linear; }
+}
+.wp-block-button.has-trace:has(.wp-block-button__link:focus-visible) .wp-block-button__link { --smi-grow: 5px; transition: --smi-grow 1.4s cubic-bezier(.75, 0, .9, .45); }
+.wp-block-button.has-trace:has(.wp-block-button__link:focus-visible) .smi-btn-trace rect { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s linear; }
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-button.has-trace .wp-block-button__link,
+	.smi-btn-trace rect { transition: none !important; }
+}
+/* ONE sign-up buttons keep their drop shadow under the growing fill. */
+@media (min-width: 601px) {
+	.smi-event .wp-block-media-text__content > .wp-block-buttons:last-child .wp-block-button.has-trace .wp-block-button__link {
+		box-shadow: 0 0 0 var(--smi-grow) var(--smi-btn-bg, transparent), 0 8px 20px rgba(43, 32, 36, .2);
+	}
+}
+
+/* Publishing (desktop): the stencil mandala sits behind the fanned covers, its
+   center on the arc's center (the small gap between the covers), and turns as
+   slowly as the home page mandalas. The stencil's own center is at 44.9% / 50%
+   of its box (see the SVG viewBox), so it rotates around that point. */
+@media (min-width: 782px) {
+	body:not(.home):has(.smi-covers) main.wp-block-group::before { display: none; }
+	.smi-covers.wp-block-gallery::before {
+		content: "";
+		position: absolute;
+		z-index: 0;
+		--mw: min(55vw, 640px);
+		left: var(--cx);
+		top: var(--cy);
+		width: var(--mw);
+		aspect-ratio: 744 / 781;
+		background: url("assets/mandala-green-stencil.svg") center / contain no-repeat;
+		/* Hide the mandala's heart, which would peek through the gap between the covers. */
+		-webkit-mask: radial-gradient(circle at 44.9% 50%, transparent calc(var(--mw) * .13), #000 calc(var(--mw) * .16));
+		mask: radial-gradient(circle at 44.9% 50%, transparent calc(var(--mw) * .13), #000 calc(var(--mw) * .16));
+		opacity: .1;
+		pointer-events: none;
+		transform-origin: 44.9% 50%;
+		transform: translate(-44.9%, -50%) rotate(var(--smi-spin, 0deg));
+	}
+}
+@media (min-width: 782px) and (prefers-reduced-motion: no-preference) {
+	.smi-covers.wp-block-gallery::before { animation: smi-spin 150s linear infinite; }
+}
+@media (min-width: 1280px) {
+	.smi-covers.wp-block-gallery { --cx: 48%; }
+}
+
+/* Phones: the home title's line break leaves a lone word ("het", "the") on its
+   own line, so it only applies from tablet width up. */
+@media (max-width: 599px) {
+	.smi-hero-intro h1 br { display: none; }
+}
