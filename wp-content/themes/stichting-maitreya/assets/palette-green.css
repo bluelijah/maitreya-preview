@@ -130,12 +130,6 @@ body.home .smi-hero-intro p a:not(.wp-block-button__link):not(.x) {
 	color: var(--wp--preset--color--primary);
 }
 
-/* Bosoord (the photo hero page): its title mandala is green, not red. It sits
-   on a dark photo, so it uses a lighter tint of the brand green to stand out. */
-body.page-template-page-no-title:not(.home) .smi-initial__art::before {
-	background-color: color-mix(in srgb, var(--g-brand), #fff 35%);
-}
-
 /* ---- Home page: carry the hero's palette down the page ----
    The hero works because it's green and warm cream, with dark text and only a
    touch of red. The rest of the home page follows that: green headings and

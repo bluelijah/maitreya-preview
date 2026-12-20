@@ -427,9 +427,6 @@ body:not(.home) main.wp-block-group::before {
 .smi-scroll-down a:hover, .smi-scroll-down a:focus-visible { background: var(--smi-yellow); color: var(--wp--preset--color--ink); }
 .smi-eyebrow { color: var(--smi-yellow); }
 
-/* ---- Bosoord (photo hero pages): stencil starts below the hero ---- */
-body.page-template-page-no-title:not(.home) main.wp-block-group::before { top: calc(65vh + 3rem); }
-
 /* ---- Depth for every outlined box (hero, cards, contact, "boeddhistische kant"):
    a soft shadow around the GREEN LINE, fading in after the line has been drawn. ---- */
 .smi-outline-shadow {
