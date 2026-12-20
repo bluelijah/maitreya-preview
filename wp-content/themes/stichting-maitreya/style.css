@@ -877,3 +877,43 @@ body:not(.home) .is-layout-constrained > .smi-title {
 @media (max-width: 599px) {
 	.smi-hero-intro h1 br { display: none; }
 }
+
+/* ---- ONE: an activity with two upright photos side by side ----
+   A Columns block (gallery + text) that looks like the Media & Text rows around
+   it. Swap the photos in the Gallery block. */
+.smi-event-duo.wp-block-columns { gap: 1.25rem 0; }
+.smi-duo.wp-block-gallery.has-nested-images {
+	display: grid !important;
+	grid-template-columns: 1fr 1fr;
+	gap: .75rem;
+	height: 100%;
+	margin: 0;
+}
+.smi-duo.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x) {
+	width: 100% !important; /* core sets a third per photo */
+	max-width: none;
+	height: 100%;
+	margin: 0;
+}
+.smi-duo.wp-block-gallery.has-nested-images figure.wp-block-image:not(#x) img {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
+	border-radius: 4px;
+	box-shadow: 0 12px 30px rgba(43, 32, 36, .12);
+}
+@media (min-width: 782px) {
+	.smi-event-duo > .wp-block-column:last-child { align-self: center; padding-left: 2.5rem; }
+}
+/* The button sits on the left photo, as in the rows around it. Below 1200px that
+   photo is narrower than the button, so there it stays under the text. */
+@media (min-width: 1200px) {
+	.smi-event-duo > .wp-block-column:last-child > .wp-block-buttons:last-child {
+		position: absolute;
+		z-index: 2;
+		bottom: 1.5rem;
+		left: 1.5rem;
+		margin: 0 !important;
+	}
+}
