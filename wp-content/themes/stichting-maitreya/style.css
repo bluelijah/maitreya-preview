@@ -1022,8 +1022,8 @@ body:not(.home) .is-layout-constrained > .smi-title {
 	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span:first-child { margin-top: 0; }
 }
 
-/* Home hero: more air between the yellow line, the title and the text below. */
+/* Home hero spacing. */
 .smi-hero-intro .smi-eyebrow { margin-bottom: 0 !important; }
-.smi-hero-intro { --smi-hero-gap: clamp(1.5rem, 3vw, 3rem); }
-.smi-hero-intro h1.wp-block-heading { margin-top: var(--smi-hero-gap) !important; }
-.smi-hero-intro h1.wp-block-heading + p { margin-top: var(--smi-hero-gap) !important; }
+/* The yellow line is the title's label, so it sits close; the text below gets more room. */
+.smi-hero-intro h1.wp-block-heading { margin-top: clamp(.5rem, .9vw, .9rem) !important; }
+.smi-hero-intro h1.wp-block-heading + p { margin-top: clamp(1.25rem, 2.2vw, 2.1rem) !important; }
