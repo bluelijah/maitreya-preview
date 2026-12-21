@@ -917,3 +917,8 @@ body:not(.home) .is-layout-constrained > .smi-title {
 		margin: 0 !important;
 	}
 }
+
+/* Sticky footer: on short pages / tall screens, let main grow so the footer sits at the bottom. */
+.wp-site-blocks { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.wp-site-blocks > main { flex: 1 0 auto; }
+.wp-site-blocks > * { flex-shrink: 0; }
