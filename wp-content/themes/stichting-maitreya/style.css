@@ -502,8 +502,28 @@ body.home header.wp-block-group {
 .smi-hero-intro .has-large-font-size { max-width: 40rem; margin-left: auto; margin-right: auto; }
 .smi-hero-intro a { color: var(--smi-red); }
 
-/* The down arrow sits on the wave. */
-.smi-scroll-down { position: relative; z-index: 2; margin-top: -24px !important; }
+/* The hero fills the first screen (menu + wash end exactly at the bottom of
+   the window), so the yellow wave separates it from the rest of the page.
+   --smi-header-h is measured by nav.js; 84px is the fallback. */
+.smi-hero-wash {
+	box-sizing: border-box;
+	min-height: calc(100vh - var(--smi-header-h, 84px));
+	min-height: calc(100svh - var(--smi-header-h, 84px));
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.smi-hero-wash > .smi-hero-intro { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* The down arrow sits on the middle of the yellow wave. */
+.smi-hero-wash > .smi-scroll-down {
+	position: absolute;
+	z-index: 2;
+	left: 50%;
+	bottom: calc(clamp(60px, 9.7vw, 140px) / 2 - 24px);
+	transform: translateX(-50%);
+	margin: 0 !important;
+}
 .smi-scroll-down a { background: #fff; }
 
 @media (max-width: 600px) {
@@ -943,4 +963,61 @@ body:not(.home) .is-layout-constrained > .smi-title {
 @media (min-width: 2200px) {
 	html { font-size: 125%; }
 	:root, body { --wp--style--global--wide-size: 78rem; }
+}
+
+/* ---- Home scroll arrow as three glowing chevrons ("neon sign") ----
+   nav.js swaps the ↓ for three spans; without JS the round arrow above stays. */
+.smi-scroll-down a.smi-chevrons {
+	--chev: rgba(24, 159, 130, .9);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	width: 64px;
+	height: auto;
+	padding: 6px 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	animation: none;
+}
+.smi-scroll-down a.smi-chevrons span {
+	display: block;
+	width: 22px;
+	height: 22px;
+	margin-top: -10px;
+	border-right: 3px solid var(--chev);
+	border-bottom: 3px solid var(--chev);
+	border-radius: 2px;
+	transform: rotate(45deg);
+	filter: drop-shadow(0 0 4px rgba(24, 159, 130, .8)) drop-shadow(0 0 10px rgba(24, 159, 130, .45));
+	opacity: .25;
+	animation: smi-neon 1.8s ease-in-out infinite;
+}
+.smi-scroll-down a.smi-chevrons span:first-child { margin-top: 0; }
+.smi-scroll-down a.smi-chevrons span:nth-child(2) { animation-delay: .25s; }
+.smi-scroll-down a.smi-chevrons span:nth-child(3) { animation-delay: .5s; }
+@keyframes smi-neon { 0%, 55%, 100% { opacity: .25; } 20% { opacity: .9; } }
+.smi-scroll-down a.smi-chevrons:hover, .smi-scroll-down a.smi-chevrons:focus-visible { background: none; }
+.smi-scroll-down a.smi-chevrons:hover span { opacity: .85; }
+.smi-scroll-down a.smi-chevrons:focus-visible { outline: 2px solid var(--smi-green); outline-offset: 4px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+	.smi-scroll-down a.smi-chevrons span { animation: none; opacity: .55; }
+}
+/* Chevrons stand just above the wave instead of on it. */
+.smi-hero-wash > .smi-scroll-down { bottom: calc(clamp(60px, 9.7vw, 140px) * .75); }
+
+/* ---- Big monitors: a larger hero so it fills its full-screen section ---- */
+@media (min-width: 2200px) {
+	.smi-hero-intro { max-width: 48rem; }
+	.smi-hero-intro h1 { font-size: 3.4rem; }
+	.smi-hero-intro .has-large-font-size { font-size: 1.6rem !important; max-width: 44rem; }
+	.smi-hero-intro .has-small-font-size { font-size: 1.05rem !important; }
+	.smi-hero-intro > * + * { margin-top: 1.5rem; }
+	.wp-block-image.smi-hero-figure {
+		right: calc(100% + 2rem);
+		width: min(26rem, calc(50vw - 26rem - var(--wp--style--root--padding-left, 1rem)));
+	}
+	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span { width: 28px; height: 28px; margin-top: -12px; }
+	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span:first-child { margin-top: 0; }
 }

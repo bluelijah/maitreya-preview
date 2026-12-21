@@ -56,3 +56,18 @@ document.querySelectorAll( '.smi-nav--header' ).forEach( ( nav ) => {
 		if ( wasOpen ) btn?.focus();
 	} );
 } );
+
+// Header height as a CSS variable, so the home hero can fill exactly the rest of the first screen.
+( () => {
+	const header = document.querySelector( '.wp-site-blocks > header, .wp-site-blocks > :first-child' );
+	if ( ! header ) return;
+	const set = () => document.documentElement.style.setProperty( '--smi-header-h', header.offsetHeight + 'px' );
+	set();
+	new ResizeObserver( set ).observe( header );
+} )();
+
+// Home scroll arrow: three stacked chevrons that light up in turn (styled in style.css).
+document.querySelectorAll( '.smi-scroll-down a' ).forEach( ( a ) => {
+	a.classList.add( 'smi-chevrons' );
+	a.innerHTML = '<span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>';
+} );
