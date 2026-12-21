@@ -16,10 +16,10 @@
 				ticking = false;
 				const r = about.getBoundingClientRect();
 				const vh = window.innerHeight;
-				// 0 when the section's top enters the bottom of the screen,
-				// 1 when its middle reaches the middle of the screen.
-				const start = vh;
-				const end = vh / 2 - r.height / 2;
+				// 0 when the section's top is a little way onto the screen,
+				// 1 when its middle reaches a third of the way down: a long, gentle reveal.
+				const start = vh * 0.9;
+				const end = vh * 0.33 - r.height / 2;
 				const p = Math.min( 1, Math.max( 0, ( start - r.top ) / ( start - end ) ) );
 				about.style.setProperty( '--smi-reveal', p.toFixed( 3 ) );
 				// Once fully revealed, the mandalas keep turning very slowly (CSS).

@@ -387,8 +387,10 @@ html { scroll-behavior: smooth; }
 	.smi-about::before {
 		z-index: 0;
 		background-image: url("assets/mandala-red.svg");
-		clip-path: circle(calc(var(--smi-reveal) * 72%) at 50% 50%);
-		opacity: calc(.15 + var(--smi-reveal) * .85);
+		/* The red sits in the outer ring (about 30-57% of the radius), so the reveal
+		   circle grows across just that ring, and the red fades in from nothing. */
+		clip-path: circle(calc(28% + var(--smi-reveal) * 31%) at 50% 50%);
+		opacity: var(--smi-reveal);
 		transform: translateY(-50%) rotate(calc((1 - var(--smi-reveal)) * -40deg + var(--smi-spin, 0deg)));
 	}
 }
@@ -1027,3 +1029,128 @@ body:not(.home) .is-layout-constrained > .smi-title {
 /* The yellow line is the title's label, so it sits close; the text below gets more room. */
 .smi-hero-intro h1.wp-block-heading { margin-top: clamp(.5rem, .9vw, .9rem) !important; }
 .smi-hero-intro h1.wp-block-heading + p { margin-top: clamp(1.25rem, 2.2vw, 2.1rem) !important; }
+
+/* ---- Home hero: half mandala to the right of the text ----
+   Runs from the yellow line down to the maitreya.nl line; its straight side
+   faces the text and it turns in once on load, like the title initials.
+   Hidden where there isn't room (same breakpoint as the photo). */
+.smi-hero-intro { position: relative; }
+.smi-hero-mandala {
+	position: absolute;
+	z-index: 0;
+	top: 0;
+	bottom: 0;
+	left: calc(100% + 1.5rem);
+	aspect-ratio: 1 / 2;
+	overflow: hidden;
+	pointer-events: none;
+}
+.smi-hero-mandala::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	aspect-ratio: 1;
+	background-color: #9F1835;
+	-webkit-mask: url("assets/mandala-red.svg") center / contain no-repeat;
+	mask: url("assets/mandala-red.svg") center / contain no-repeat;
+	opacity: .9;
+	transform: rotate(var(--smi-hm-turn, 0deg));
+	animation: smi-hero-mandala-in 1.8s cubic-bezier(.2, .7, .2, 1) .2s both;
+}
+@keyframes smi-hero-mandala-in {
+	from { opacity: 0; transform: rotate(calc(var(--smi-hm-turn, 0deg) - 72deg)); }
+	to   { opacity: .9; transform: rotate(var(--smi-hm-turn, 0deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.smi-hero-mandala::before { animation: none; }
+}
+@media (max-width: 1099px) {
+	.smi-hero-mandala { display: none; }
+}
+
+/* ---- Phones and tablets: titles without the half mandala ----
+   There's no side margin for it, so titles sit flush and lines stay aligned. */
+@media (max-width: 1279px) {
+	.smi-initial { margin-left: 0; }
+	.smi-initial__art { display: none; }
+}
+
+/* Phones: the home hero title clearly bigger than the text below it. */
+@media (max-width: 600px) {
+	.smi-hero-intro h1 { font-size: 2.4rem; line-height: 1.15; }
+}
+/* Keep room under the hero text for the chevrons, so they never overlap it on short phones. */
+.smi-hero-wash { padding-bottom: max(var(--smi-hero-pb, 0px), calc(clamp(60px, 9.7vw, 140px) * .75 + 72px)) !important; }
+
+/* Hero mandala, large: centred inside the text's right part, so the text sits in
+   the open middle of the mandala and the three petals curve round it.
+   --smi-hm-size: diameter (relative to the text block's height);
+   --smi-hm-in:  how far the centre sits inside the text (share of half the mandala's width). */
+.smi-hero-intro { z-index: 0; --smi-hm-size: 240%; --smi-hm-in: -12%; }
+.smi-hero-mandala {
+	z-index: -1;
+	top: 50%;
+	bottom: auto;
+	/* Never taller than the free space between the menu and the arrows. */
+	height: min(var(--smi-hm-size), calc(100svh - var(--smi-header-h, 84px) - clamp(60px, 9.7vw, 140px) * .75 - 72px - 80px));
+	left: 100%;
+	/* Centre sits inside the text by a share of the mandala's own size, so it scales with it. */
+	transform: translate(var(--smi-hm-in), -50%);
+	overflow: visible;
+	clip-path: inset(-20% -20% -20% -32%); /* cut between the petals, never through one */
+}
+.smi-hero-mandala::before { right: 0; }
+@media (max-width: 1279px) { .smi-hero-mandala { display: none; } }
+@media (max-height: 799px) { .smi-hero-mandala { display: none; } }
+
+/* Hero mandala entrance: a slow turn, with a gentle fade that runs alongside it
+   (the fade eases in, so it starts see-through and fills in as it settles). */
+.smi-hero-mandala::before {
+	animation:
+		smi-hm-turn 4.5s cubic-bezier(.25, .6, .25, 1) .3s both,
+		smi-hm-fade 3.5s ease-in-out .3s both;
+}
+@keyframes smi-hm-turn {
+	from { transform: rotate(calc(var(--smi-hm-turn, 0deg) - 72deg)); }
+	to   { transform: rotate(var(--smi-hm-turn, 0deg)); }
+}
+@keyframes smi-hm-fade {
+	from { opacity: 0; }
+	to   { opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.smi-hero-mandala::before { animation: smi-hm-fade 1.2s ease-out both; }
+}
+
+/* Title mandalas: the same slow fade as the home one, alongside the turn. */
+.smi-initial__art::before {
+	animation:
+		smi-initial-turn 2.4s cubic-bezier(.25, .6, .25, 1) .15s both,
+		smi-initial-fade 2s ease-in-out .15s both;
+}
+@keyframes smi-initial-turn {
+	from { transform: rotate(-36deg); }
+	to   { transform: rotate(36deg); }
+}
+@keyframes smi-initial-fade {
+	from { opacity: 0; }
+	to   { opacity: var(--smi-initial-opacity, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.smi-initial__art::before { animation: smi-initial-fade 1s ease-out both; }
+}
+
+/* Home mandala: the innermost bits (nearest the text) fade softly away,
+   so the petals start faint on the inside and are full on the outside. */
+.smi-hero-mandala::before {
+	-webkit-mask:
+		url("assets/mandala-red.svg") center / contain no-repeat,
+		radial-gradient(closest-side, transparent 45%, #000 85%);
+	-webkit-mask-composite: source-in;
+	mask:
+		url("assets/mandala-red.svg") center / contain no-repeat,
+		radial-gradient(closest-side, transparent 45%, #000 85%);
+	mask-composite: intersect;
+}
