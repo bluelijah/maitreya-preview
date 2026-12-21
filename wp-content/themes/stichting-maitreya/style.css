@@ -111,8 +111,8 @@ License: GPL-2.0-or-later
 /* Hero photo */
 .smi-hero.wp-block-cover {
 	/* Same left edge as the 1180px content column below. */
-	padding-left: max(1rem, calc((100% - 1180px) / 2 + var(--wp--style--root--padding-left, 1rem))) !important;
-	padding-right: max(1rem, calc((100% - 1180px) / 2 + var(--wp--style--root--padding-left, 1rem))) !important;
+	padding-left: max(1rem, calc((100% - var(--wp--style--global--wide-size)) / 2 + var(--wp--style--root--padding-left, 1rem))) !important;
+	padding-right: max(1rem, calc((100% - var(--wp--style--global--wide-size)) / 2 + var(--wp--style--root--padding-left, 1rem))) !important;
 }
 .smi-hero .wp-block-cover__inner-container {
 	width: 100%;
@@ -922,3 +922,25 @@ body:not(.home) .is-layout-constrained > .smi-title {
 .wp-site-blocks { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .wp-site-blocks > main { flex: 1 0 auto; }
 .wp-site-blocks > * { flex-shrink: 0; }
+
+/* ---- Large screens: scale the whole layout up a step ----
+   Text, spacing and the two column widths grow together (the widths are in rem
+   here, so they follow the font size). Running text keeps the same number of
+   characters per line; the wide column (header, cards, photo rows) gets wider.
+   Laptops, tablets and phones are unchanged. */
+@media (min-width: 1600px) {
+	html { font-size: 112.5%; }
+	:root, body {
+		--wp--style--global--content-size: 47.5rem; /* = 760px at 16px */
+		--wp--style--global--wide-size: 77rem;
+	}
+	/* Header and footer set their own 1180px column; follow the wide size instead. */
+	header.wp-block-group > *, .smi-footer > * { max-width: var(--wp--style--global--wide-size) !important; }
+	/* Home bands carry their own fixed 1180px width. */
+	.is-layout-constrained > .smi-section { max-width: var(--wp--style--global--wide-size) !important; }
+	.wp-block-site-logo img { width: 14.375rem !important; height: auto; } /* = 230px at 16px */
+}
+@media (min-width: 2200px) {
+	html { font-size: 125%; }
+	:root, body { --wp--style--global--wide-size: 78rem; }
+}
