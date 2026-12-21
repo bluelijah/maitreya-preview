@@ -1021,3 +1021,9 @@ body:not(.home) .is-layout-constrained > .smi-title {
 	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span { width: 28px; height: 28px; margin-top: -12px; }
 	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span:first-child { margin-top: 0; }
 }
+
+/* Home hero: more air between the yellow line, the title and the text below. */
+.smi-hero-intro .smi-eyebrow { margin-bottom: 0 !important; }
+.smi-hero-intro { --smi-hero-gap: clamp(1.5rem, 3vw, 3rem); }
+.smi-hero-intro h1.wp-block-heading { margin-top: var(--smi-hero-gap) !important; }
+.smi-hero-intro h1.wp-block-heading + p { margin-top: var(--smi-hero-gap) !important; }
