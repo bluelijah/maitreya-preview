@@ -420,9 +420,6 @@ body:not(.home) main.wp-block-group::before {
 	.is-layout-grid:has(> .smi-card:nth-child(4)) > .smi-card > h3.wp-block-heading { min-height: 2.5em; }
 }
 
-/* Highlighted words (CCT, yoga, thangka on the ONE card): bold. */
-.smi-mark { font-weight: 700; }
-
 /* ---- A little more Maitreya yellow ---- */
 .smi-footer .smi-footer__label { color: var(--smi-yellow); opacity: 1; }
 .smi-scroll-down a { border-color: var(--smi-yellow); color: var(--wp--preset--color--ink); }
@@ -501,7 +498,7 @@ body.home header.wp-block-group {
 }
 .smi-hero-intro .smi-eyebrow { color: #B5830A; margin-bottom: .2rem; }
 .smi-hero-intro h1 { color: var(--smi-red); margin-top: .2rem; }
-.smi-hero-intro .has-large-font-size { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.smi-hero-intro .has-large-font-size { margin-left: auto; margin-right: auto; text-wrap: balance; }
 .smi-hero-intro a { color: var(--smi-red); }
 
 /* The hero fills the first screen (menu + wash end exactly at the bottom of
@@ -740,32 +737,9 @@ body:not(.home) .is-layout-constrained > .smi-title {
 	.smi-covers.wp-block-gallery.is-auto { scroll-snap-type: none; }
 }
 
-/* ---- Home hero: photo of the Dalai Lama to the left of the text ----
-   Centred on the text block (eyebrow to the maitreya.nl line), never
-   overlapping it, and fading out towards the bottom into the warm background.
-   Hidden where there isn't room beside the text. */
-.smi-hero-intro { max-width: 40rem; }
-.wp-block-image.smi-hero-figure {
-	position: absolute;
-	z-index: 0;
-	top: 50%;
-	right: calc(100% + 1.5rem);
-	transform: translateY(-50%);
-	width: min(19rem, calc(50vw - 21.5rem - var(--wp--style--root--padding-left, 1rem)), calc(var(--wp--style--global--wide-size) / 2 - 21.5rem));
-	margin: 0 !important;
-	pointer-events: none;
-}
-.wp-block-image.smi-hero-figure + * { margin-top: 0 !important; }
-.wp-block-image.smi-hero-figure img {
-	display: block;
-	width: 100%;
-	height: auto;
-	-webkit-mask-image: linear-gradient(167deg, #000 52%, transparent 80%);
-	mask-image: linear-gradient(167deg, #000 52%, transparent 80%);
-}
-@media (max-width: 1099px) {
-	.wp-block-image.smi-hero-figure { display: none; }
-}
+.smi-hero-intro.wp-block-group > :not(.smi-hero-mandala) { max-width: none; }
+/* The mandala is drawn first inside the hero text; it shouldn't push the first line down. */
+.smi-hero-mandala + * { margin-top: 0 !important; }
 
 /* ---- ONE page intro: text in the event-text column, button in the photo column ---- */
 .smi-one-intro.wp-block-columns { gap: 0; }
@@ -1011,64 +985,19 @@ body:not(.home) .is-layout-constrained > .smi-title {
 
 /* ---- Big monitors: a larger hero so it fills its full-screen section ---- */
 @media (min-width: 2200px) {
-	.smi-hero-intro { max-width: 48rem; }
-	.smi-hero-intro h1 { font-size: 3.4rem; }
-	.smi-hero-intro .has-large-font-size { font-size: 1.6rem !important; max-width: 44rem; }
-	.smi-hero-intro .has-small-font-size { font-size: 1.05rem !important; }
-	.smi-hero-intro > * + * { margin-top: 1.5rem; }
-	.wp-block-image.smi-hero-figure {
-		right: calc(100% + 2rem);
-		width: min(26rem, calc(50vw - 26rem - var(--wp--style--root--padding-left, 1rem)));
-	}
 	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span { width: 28px; height: 28px; margin-top: -12px; }
 	.smi-hero-wash > .smi-scroll-down a.smi-chevrons span:first-child { margin-top: 0; }
 }
 
-/* Home hero spacing. */
+/* ---- Home hero text: one shared width ----
+   Title and paragraph are sized together, so two lines of each come out about
+   equally wide (roughly 50rem) in Dutch and English. The yellow line and the link
+   are the two small lines around that block. */
+.smi-hero-intro { max-width: 54rem; }
+.smi-hero-intro h1.wp-block-heading { font-size: clamp(2.4rem, 5.2vw, 4rem); line-height: 1.12; margin-top: 1rem !important; }
+.smi-hero-intro .has-large-font-size { font-size: clamp(1.2rem, 1.7vw, 1.3rem) !important; line-height: 1.6; margin-top: 1.75rem !important; }
+.smi-hero-intro .has-small-font-size:not(.smi-eyebrow) { font-size: 1rem !important; margin-top: 1.5rem !important; }
 .smi-hero-intro .smi-eyebrow { margin-bottom: 0 !important; }
-/* The yellow line is the title's label, so it sits close; the text below gets more room. */
-.smi-hero-intro h1.wp-block-heading { margin-top: clamp(.5rem, .9vw, .9rem) !important; }
-.smi-hero-intro h1.wp-block-heading + p { margin-top: clamp(1.25rem, 2.2vw, 2.1rem) !important; }
-
-/* ---- Home hero: half mandala to the right of the text ----
-   Runs from the yellow line down to the maitreya.nl line; its straight side
-   faces the text and it turns in once on load, like the title initials.
-   Hidden where there isn't room (same breakpoint as the photo). */
-.smi-hero-intro { position: relative; }
-.smi-hero-mandala {
-	position: absolute;
-	z-index: 0;
-	top: 0;
-	bottom: 0;
-	left: calc(100% + 1.5rem);
-	aspect-ratio: 1 / 2;
-	overflow: hidden;
-	pointer-events: none;
-}
-.smi-hero-mandala::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	right: 0;
-	aspect-ratio: 1;
-	background-color: #9F1835;
-	-webkit-mask: url("assets/mandala-red.svg") center / contain no-repeat;
-	mask: url("assets/mandala-red.svg") center / contain no-repeat;
-	opacity: .9;
-	transform: rotate(var(--smi-hm-turn, 0deg));
-	animation: smi-hero-mandala-in 1.8s cubic-bezier(.2, .7, .2, 1) .2s both;
-}
-@keyframes smi-hero-mandala-in {
-	from { opacity: 0; transform: rotate(calc(var(--smi-hm-turn, 0deg) - 72deg)); }
-	to   { opacity: .9; transform: rotate(var(--smi-hm-turn, 0deg)); }
-}
-@media (prefers-reduced-motion: reduce) {
-	.smi-hero-mandala::before { animation: none; }
-}
-@media (max-width: 1099px) {
-	.smi-hero-mandala { display: none; }
-}
 
 /* ---- Phones and tablets: titles without the half mandala ----
    There's no side margin for it, so titles sit flush and lines stay aligned. */
@@ -1083,46 +1012,6 @@ body:not(.home) .is-layout-constrained > .smi-title {
 }
 /* Keep room under the hero text for the chevrons, so they never overlap it on short phones. */
 .smi-hero-wash { padding-bottom: max(var(--smi-hero-pb, 0px), calc(clamp(60px, 9.7vw, 140px) * .75 + 72px)) !important; }
-
-/* Hero mandala, large: centred inside the text's right part, so the text sits in
-   the open middle of the mandala and the three petals curve round it.
-   --smi-hm-size: diameter (relative to the text block's height);
-   --smi-hm-in:  how far the centre sits inside the text (share of half the mandala's width). */
-.smi-hero-intro { z-index: 0; --smi-hm-size: 240%; --smi-hm-in: -12%; }
-.smi-hero-mandala {
-	z-index: -1;
-	top: 50%;
-	bottom: auto;
-	/* Never taller than the free space between the menu and the arrows. */
-	height: min(var(--smi-hm-size), calc(100svh - var(--smi-header-h, 84px) - clamp(60px, 9.7vw, 140px) * .75 - 72px - 80px));
-	left: 100%;
-	/* Centre sits inside the text by a share of the mandala's own size, so it scales with it. */
-	transform: translate(var(--smi-hm-in), -50%);
-	overflow: visible;
-	clip-path: inset(-20% -20% -20% -32%); /* cut between the petals, never through one */
-}
-.smi-hero-mandala::before { right: 0; }
-@media (max-width: 1279px) { .smi-hero-mandala { display: none; } }
-@media (max-height: 799px) { .smi-hero-mandala { display: none; } }
-
-/* Hero mandala entrance: a slow turn, with a gentle fade that runs alongside it
-   (the fade eases in, so it starts see-through and fills in as it settles). */
-.smi-hero-mandala::before {
-	animation:
-		smi-hm-turn 4.5s cubic-bezier(.25, .6, .25, 1) .3s both,
-		smi-hm-fade 3.5s ease-in-out .3s both;
-}
-@keyframes smi-hm-turn {
-	from { transform: rotate(calc(var(--smi-hm-turn, 0deg) - 72deg)); }
-	to   { transform: rotate(var(--smi-hm-turn, 0deg)); }
-}
-@keyframes smi-hm-fade {
-	from { opacity: 0; }
-	to   { opacity: .9; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.smi-hero-mandala::before { animation: smi-hm-fade 1.2s ease-out both; }
-}
 
 /* Title mandalas: the same slow fade as the home one, alongside the turn. */
 .smi-initial__art::before {
@@ -1142,15 +1031,46 @@ body:not(.home) .is-layout-constrained > .smi-title {
 	.smi-initial__art::before { animation: smi-initial-fade 1s ease-out both; }
 }
 
-/* Home mandala: the innermost bits (nearest the text) fade softly away,
-   so the petals start faint on the inside and are full on the outside. */
-.smi-hero-mandala::before {
-	-webkit-mask:
-		url("assets/mandala-red.svg") center / contain no-repeat,
-		radial-gradient(closest-side, transparent 45%, #000 85%);
-	-webkit-mask-composite: source-in;
-	mask:
-		url("assets/mandala-red.svg") center / contain no-repeat,
-		radial-gradient(closest-side, transparent 45%, #000 85%);
-	mask-composite: intersect;
+/* ---- Home hero: half mandala around the right end of the text ----
+   functions.php adds the element. The drawing's true centre is at 44.82% of its
+   width (five petals, one pointing right), so the turn, the inner fade and the
+   position all use that point. The middle petal starts --smi-hm-gap from the text;
+   the two petals on the text side are cut off, in the empty space between petals. */
+.smi-hero-intro { position: relative; z-index: 0; --smi-hm-gap: 1.5rem; }
+.smi-hero-mandala {
+	position: absolute;
+	z-index: -1;
+	top: 50%;
+	left: 100%;
+	/* Never taller than the free space between the menu and the arrows. */
+	height: min(240%, calc(100svh - var(--smi-header-h, 84px) - clamp(60px, 9.7vw, 140px) * .75 - 152px));
+	aspect-ratio: 1024 / 1076;
+	transform: translate(calc(var(--smi-hm-gap) - 75.8%), -50%);
+	clip-path: inset(-10% -10% -10% 33%);
+	pointer-events: none;
 }
+.smi-hero-mandala::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	clip-path: inset(4px); /* browsers draw a faint line along the edge of a masked box */
+	background-color: #9F1835;
+	/* Second layer: faint near the text, full towards the tips, nothing past them. */
+	--smi-hm-fade: radial-gradient(55.18% 52.5% at 44.82% 50%, transparent 45%, #000 82%, #000 101%, transparent 103%);
+	-webkit-mask: url("assets/mandala-red.svg") center / contain no-repeat, var(--smi-hm-fade);
+	-webkit-mask-composite: source-in;
+	mask: url("assets/mandala-red.svg") center / contain no-repeat, var(--smi-hm-fade);
+	mask-composite: intersect;
+	opacity: .9;
+	transform-origin: 44.82% 50%;
+	animation:
+		smi-hm-turn 4.5s cubic-bezier(.25, .6, .25, 1) .3s both,
+		smi-hm-fade 3.5s ease-in-out .3s both;
+}
+@keyframes smi-hm-turn { from { transform: rotate(-72deg); } to { transform: none; } }
+@keyframes smi-hm-fade { from { opacity: 0; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) {
+	.smi-hero-mandala::before { animation: smi-hm-fade 1.2s ease-out both; }
+}
+/* No room beside the text: leave it out. */
+@media (max-width: 1279px), (max-height: 759px) { .smi-hero-mandala { display: none; } }

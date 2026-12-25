@@ -77,12 +77,12 @@ html:root { --smi-maitreya-red: #9F1835; }
 	color: var(--smi-maitreya-red);
 }
 
-/* ONE activities: yellow sign-up buttons on the photo boxes, with a red trace. */
+/* Yellow buttons beside a photo (Bosoord, ONE), with a green trace. */
 .smi-event .wp-block-button:not(.is-style-outline) .wp-block-button__link {
 	background-color: var(--wp--preset--color--accent) !important;
 	color: var(--wp--preset--color--ink) !important;
 }
-.smi-event .smi-btn-trace rect { stroke: var(--smi-maitreya-red); }
+.smi-event .smi-btn-trace rect { stroke: var(--g-brand); }
 
 /* ---- Quiet green surfaces that carry the top-to-bottom shift ----
    They follow the same deepening green, so the gradient reads as one
